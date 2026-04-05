@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Prediksi Jumlah Guru SD</title>
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2940/2940651.png" type="image/x-icon">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#"><i class="fas fa-robot me-2"></i>PREDIKSI JUMLAH GURU SD DI JAWA BARAT</a>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<header class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold">PREDIKSI JUMLAH GURU SEKOLAH DASAR</h1>
+        <p class="lead">Berdasarkan Kabupaten/Kota di Provinsi Jawa Barat</p>
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-7">
+                <div class="p-3 bg-white bg-opacity-10 rounded border border-white border-opacity-25">
+                    <strong>Tujuan:</strong> Mengestimasi ketersediaan tenaga pendidik masa depan menggunakan 
+                    metode Linear Regression untuk mendukung pemerataan pendidikan wilayah.
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card shadow mb-4" id="analisis">
+                <div class="card-header fw-bold"><i class="fas fa-edit"></i> Input Data & Wilayah</div>
+                <div class="card-body">
+                    <form action="/upload" method="post" enctype="multipart/form-data" class="mb-4">
+                        <label class="small fw-bold">Update File CSV:</label>
+                        <div class="input-group input-group-sm">
+                            <input type="file" name="file" class="form-control">
+                            <button class="btn btn-outline-primary">Sinkron</button>
+                        </div>
+                    </form>
+                    <hr>
+                    <form action="/predict" method="post">
+                        <label class="small fw-bold">Pilih Kabupaten/Kota:</label>
+                        <select name="wilayah" class="form-select mb-3 shadow-sm">
+                            <option value="Total Jawa Barat">-- Seluruh Jawa Barat --</option>
+                            {% for kota in daftar_kota %}
+                            <option value="{{ kota }}" {% if wilayah_sekarang == kota %}selected{% endif %}>{{ kota }}</option>
+                            {% endfor %}
+                        </select>
+                        <label class="small fw-bold">Tahun Target:</label>
+                        <input type="number" name="tahun" class="form-control mb-3 shadow-sm" placeholder="Contoh: 2027" required>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2"><i class="fas fa-rocket me-2"></i>HITUNG PREDIKSI</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            {% if ada_hasil %}
+            <div class="card shadow p-4 mb-4">
+                <div class="alert alert-primary text-center fw-bold shadow-sm mb-4">
+                    <i class="fas fa-check-circle me-2"></i>{{ teks_hasil }}
+                </div>
+                <div class="text-center">
+                    <img src="{{ url_for('static', filename='img/grafik_tren.png') }}?v={{ range(1,100)|random }}" class="img-fluid rounded border shadow-sm">
+                    <p class="caption-jurnal mt-3">Gambar 1. Grafik Tren Regresi Linear - {{ wilayah_sekarang }}</p>
+                </div>
+                <div class="mt-5">
+                    <span class="label-tabel">Tabel 1. Data Historis Jumlah Guru SD</span>
+                    <div class="table-responsive shadow-sm">
+                        <table class="table table-hover table-jurnal text-center">
+                            <thead>
+                                <tr><th>Tahun (Awal Ajaran)</th><th>Jumlah Guru</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for r in data_tabel %}
+                                <tr><td>{{ r.tahun_int }}</td><td class="fw-bold text-primary">{{ "{:,}".format(r.jumlah_guru) }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card shadow p-5 text-center bg-white border-dashed">
+                <i class="fas fa-database fa-4x text-light mb-3"></i>
+                <h4 class="text-muted">Data Belum Diproses</h4>
+                <p>Silakan pilih wilayah dan masukkan tahun untuk melihat hasil visualisasi.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+        <p class="small mb-0">Selsa Shafana Alfiyani - Teknik Informatika - Universitas Bale Bandung</p>
+        <p class="small text-muted mt-1">&copy; 2026 Tugas Praktikum Kecerdasan Buatan</p>
+    </div>
+</footer>
+
+</body>
+</html>
