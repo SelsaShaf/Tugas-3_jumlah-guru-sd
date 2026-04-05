@@ -96,8 +96,6 @@ def predict():
     except Exception as e:
         return f"Terjadi kesalahan: {e}"
 
-# Bagian Vercel
-app = app
 
 if __name__ == "__main__":
     app.run(debug=True)
