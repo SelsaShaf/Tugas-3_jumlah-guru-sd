@@ -1,5 +1,5 @@
 import matplotlib
-matplotlib.use('Agg')  # Wajib agar matplotlib bisa jalan di server tanpa layar
+matplotlib.use('Agg')  
 import matplotlib.pyplot as plt
 import seaborn as sns
 from flask import Flask, render_template, request, redirect, url_for
@@ -9,13 +9,12 @@ from sklearn.linear_model import LinearRegression
 
 app = Flask(__name__)
 
-# --- KONFIGURASI PATH (Penting untuk Vercel & Windows) ---
+# --- KONFIGURASI PATH ---
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 FILE_CSV = os.path.join(BASE_DIR, 'data.csv')
-# Vercel hanya mengizinkan penulisan file di folder /tmp, 
-# tapi untuk static file kita gunakan folder static/img
 IMG_DIR = os.path.join(BASE_DIR, 'static', 'img')
 
+# Pastikan folder image tersedia
 if not os.path.exists(IMG_DIR):
     os.makedirs(IMG_DIR)
 
@@ -25,6 +24,7 @@ def ambil_data():
     
     try:
         df = pd.read_csv(FILE_CSV)
+        # Pastikan kolom sesuai dengan dataset kamu
         if 'tahun_ajaran' in df.columns and 'nama_kabupaten_kota' in df.columns:
             # Mengambil tahun awal (misal 2024/2025 jadi 2024)
             df['tahun_int'] = df['tahun_ajaran'].str.split('/').str[0].astype(int)
@@ -42,8 +42,7 @@ def home():
 
 @app.route('/upload', methods=['POST'])
 def upload():
-    # Catatan: Fitur upload ini hanya bekerja di Local (laptop).
-    # Di Vercel, file yang diupload tidak akan tersimpan permanen.
+    # Di PythonAnywhere, fitur ini akan menyimpan file secara permanen
     if 'file' not in request.files:
         return redirect(request.url)
     
@@ -60,7 +59,7 @@ def predict():
         df, daftar_kota = ambil_data()
 
         if df.empty:
-            return "Data CSV kosong. Silakan pastikan data.csv tersedia."
+            return "Data CSV kosong atau tidak ditemukan. Silakan upload data.csv."
 
         # Filter Data berdasarkan wilayah
         if wilayah == "Total Jawa Barat":
@@ -68,7 +67,10 @@ def predict():
         else:
             df_res = df[df['nama_kabupaten_kota'] == wilayah].groupby('tahun_int')['jumlah_guru'].sum().reset_index()
 
-        # Pelatihan Model Linear Regression
+        if df_res.empty:
+            return f"Data untuk wilayah {wilayah} tidak tersedia."
+
+        # Pelatihan Model Linear Regression (Dynamic Training)
         X = df_res[['tahun_int']]
         y = df_res['jumlah_guru']
         model = LinearRegression().fit(X, y)
@@ -81,8 +83,11 @@ def predict():
         plt.figure(figsize=(10, 5))
         sns.regplot(x='tahun_int', y='jumlah_guru', data=df_res, color='#3498db', line_kws={"color": "#e74c3c"})
         plt.title(f"Tren Jumlah Guru SD: {wilayah}", fontweight='bold')
+        plt.xlabel("Tahun")
+        plt.ylabel("Total Guru")
         plt.grid(True, linestyle='--', alpha=0.6)
         
+        # Simpan grafik sebagai file fisik
         grafik_path = os.path.join(IMG_DIR, 'grafik_tren.png')
         plt.savefig(grafik_path)
         plt.close()
@@ -94,8 +99,8 @@ def predict():
                                data_tabel=df_res.to_dict(orient='records'),
                                ada_hasil=True)
     except Exception as e:
-        return f"Terjadi kesalahan: {e}"
+        return f"Terjadi kesalahan pada sistem: {e}"
 
-
+# Bagian ini penting untuk PythonAnywhere
 if __name__ == "__main__":
     app.run(debug=True)

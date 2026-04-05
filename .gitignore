@@ -1,6 +1,1 @@
 venv/
-.env
-__pycache__/
-*.pyc
-.vscode/
-static/img/grafik_tren.png
